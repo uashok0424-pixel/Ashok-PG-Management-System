@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import { useNavigate, useParams } from "react-router-dom";
 
-const API = "http://localhost:5000/api/workspaces";
+const API = `${import.meta.env.VITE_API_URL}/api/workspaces`;
 const KEY_NAME = "ashok_pg_workspace_key";
 
 function getHeaders() {

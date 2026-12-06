@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 
-const API = "http://localhost:5000/api/workspaces";
+const API = `${import.meta.env.VITE_API_URL}/api/workspaces`;
 const WORKSPACE_KEY = "ashok_pg_workspace_key";
 
 function OwnerResidents() {
