@@ -1,3 +1,4 @@
+
 const express = require("express");
 const cors = require("cors");
 const dotenv = require("dotenv");
@@ -16,13 +17,13 @@ const ownerRoutes = require("./src/routes/ownerRoutes");
 const ownerSetupRoutes = require("./src/routes/ownerSetupRoutes");
 const ownerStructureRoutes = require("./src/routes/ownerStructureRoutes");
 const ownerPgManagementRoutes = require("./src/routes/ownerPgManagementRoutes");
+const workspaceRoutes = require("./src/routes/workspaceRoutes");
 
 // ==========================================
 // CREATE APP
 // ==========================================
 
 const app = express();
-
 const PORT = process.env.PORT || 5000;
 
 // ==========================================
@@ -32,12 +33,27 @@ const PORT = process.env.PORT || 5000;
 app.use(helmet());
 
 // ==========================================
-// CORS
+// CORS - LOCAL + VERCEL
 // ==========================================
+
+const allowedOrigins = [
+    "http://localhost:5173",
+    "https://ashok-pg-management-system.vercel.app"
+];
 
 app.use(
     cors({
-        origin: "http://localhost:5173",
+        origin: (origin, callback) => {
+            if (
+                !origin ||
+                allowedOrigins.includes(origin) ||
+                origin.endsWith("-uashok0424-pixels-projects.vercel.app")
+            ) {
+                return callback(null, true);
+            }
+
+            return callback(new Error("Not allowed by CORS"));
+        },
         credentials: true
     })
 );
@@ -84,6 +100,9 @@ app.use("/api/owner/structure", ownerStructureRoutes);
 
 // Owner PG management
 app.use("/api/owner/pg", ownerPgManagementRoutes);
+
+// Workspace management
+app.use("/api/workspaces", workspaceRoutes);
 
 // ==========================================
 // ROOT ROUTE
@@ -146,7 +165,7 @@ app.listen(PORT, () => {
     console.log("=================================");
     console.log("   PG MANAGEMENT SYSTEM API");
     console.log("=================================");
-    console.log(`Server running on http://localhost:${PORT}`);
+    console.log(`Server running on port ${PORT}`);
     console.log("");
     console.log("Auth routes:       /api/auth");
     console.log("PG routes:         /api/pg");
@@ -154,6 +173,7 @@ app.listen(PORT, () => {
     console.log("Setup routes:      /api/owner/setup");
     console.log("Structure routes:  /api/owner/structure");
     console.log("PG Management:     /api/owner/pg");
+    console.log("Workspace routes:  /api/workspaces");
     console.log("Health check:      /api/health");
     console.log("=================================");
     console.log("");
