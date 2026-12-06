@@ -31,7 +31,6 @@ const workspaceRoutes = require("./src/routes/workspaceRoutes");
 // ==========================================
 
 const app = express();
-
 const PORT = process.env.PORT || 5000;
 
 // ==========================================
@@ -41,14 +40,28 @@ const PORT = process.env.PORT || 5000;
 app.use(helmet());
 
 // ==========================================
-// CORS
+// CORS - LOCAL + VERCEL PRODUCTION
 // ==========================================
+
+const allowedOrigins = [
+    "http://localhost:5173",
+    "https://ashok-pg-management-system.vercel.app"
+];
 
 app.use(
     cors({
-        origin: [
-            "http://localhost:5173"
-        ],
+        origin: (origin, callback) => {
+            if (
+                !origin ||
+                allowedOrigins.includes(origin) ||
+                origin.endsWith("-uashok0424-pixels-projects.vercel.app")
+            ) {
+                return callback(null, true);
+            }
+
+            console.error("Blocked CORS origin:", origin);
+            return callback(new Error("Not allowed by CORS"));
+        },
         credentials: true
     })
 );
@@ -140,25 +153,30 @@ app.use(
 // ==========================================
 // WORKSPACE ROUTES
 // ==========================================
-//
-// POST   /api/workspaces
-// GET    /api/workspaces/me
-// GET    /api/workspaces/structure
-// POST   /api/workspaces/floors
-// DELETE /api/workspaces/floors/:floorId
-//
-// ==========================================
 
 app.use("/api/workspaces", workspaceRoutes);
+
+// ==========================================
+// ROOT ROUTE
+// ==========================================
+
+app.get("/", (req, res) => {
+    res.json({
+        success: true,
+        message: "PG Management System API is running",
+        owner: "Ashok"
+    });
+});
 
 // ==========================================
 // HEALTH CHECK
 // ==========================================
 
 app.get("/api/health", (req, res) => {
-    res.json({
+    res.status(200).json({
         success: true,
         message: "PG Management System API is running",
+        status: "UP",
         timestamp: new Date().toISOString()
     });
 });
@@ -179,11 +197,14 @@ app.use((req, res) => {
 // ==========================================
 
 app.use((err, req, res, next) => {
-    console.error("SERVER ERROR:", err);
+    console.error("=================================");
+    console.error("SERVER ERROR");
+    console.error("=================================");
+    console.error(err);
 
-    res.status(500).json({
+    res.status(err.status || 500).json({
         success: false,
-        message: "Internal server error"
+        message: err.message || "Internal server error"
     });
 });
 
@@ -196,7 +217,7 @@ app.listen(PORT, () => {
     console.log("==========================================");
     console.log("       PG MANAGEMENT SYSTEM API");
     console.log("==========================================");
-    console.log(`Server running on http://localhost:${PORT}`);
+    console.log(`Server running on port ${PORT}`);
     console.log("");
     console.log("Auth routes:        /api/auth");
     console.log("PG routes:          /api/pg");
